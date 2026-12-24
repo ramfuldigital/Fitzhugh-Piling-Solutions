@@ -177,3 +177,14 @@ dialog{padding:25px 19px}.close{top:12px;right:10px}.qnav .btn{font-size:15px;pa
 .bar .logo{width:74px}.bar .btn{gap:4px;padding:0 8px;white-space:nowrap}.bar .btn svg{display:none}
 .intro .buttons .btn{padding:0 10px;font-size:13px;min-height:46px}.intro .buttons .btn svg{width:14px}
 }
+.send-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.send-options .btn{min-height:50px;padding:0 12px;gap:10px;font-size:15px;text-decoration:none;white-space:nowrap}
+.send-options .btn svg{width:21px;height:21px;color:inherit;stroke-width:1.7}
+.send-options .wa{color:white;background:#086448}
+.send-options .wa:hover{background:#064932}
+.fallback{font-size:14px;margin-top:20px}
+.fallback summary{text-decoration:underline;text-underline-offset:4px}
+.chat svg{width:15px;height:15px;color:var(--accent)}
+.contact .chat{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-weight:600}
+.chat:hover{text-decoration:underline}
+@media(max-width:530px){.send-options{grid-template-columns:1fr}.send-options .btn{min-height:47px}}

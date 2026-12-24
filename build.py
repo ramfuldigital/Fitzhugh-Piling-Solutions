@@ -10,6 +10,7 @@ out.mkdir(exist_ok=True)
 shutil.copytree('assets',out/'assets',dirs_exist_ok=True)
 site='https://www.fitzhughpilingsolutions.com'
 phone='07944 845162'
+whatsapp='https://wa.me/44'+phone.replace(' ','')[1:]
 email='enquiries@fitzhughpilingsolutions.com'
 brand='Fitzhugh & Sons Piling Solutions'
 live=os.getenv('LIVE_DOMAIN')=='www.fitzhughpilingsolutions.com'
@@ -32,6 +33,7 @@ def tag(s):return f'<div class="tag">{s}</div>'
 def quote(text='Get a free quote',kind='',cls=''):
     return f'<a href="/contact/" class="btn {cls}" data-quote="{kind}">{text} {icon("up")}</a>'
 def link(path,label):return f'<a class="inline" href="/{path}/">{label} {icon("up")}</a>'
+def chat():return f'<a class="chat" href="{whatsapp}" target="_blank" rel="noopener noreferrer">Message us on WhatsApp {icon("up")}</a>'
 def tel():return f'<a class="tel" href="tel:+447944845162">{icon("phone")} {phone}</a>'
 def img(key,alt='',eager=False):
     responsive='' if key.startswith('site-') else f'srcset="/assets/{key}-sm.webp 640w, /assets/{key}.webp 1254w" sizes="(max-width: 760px) 95vw, 50vw"'
@@ -44,10 +46,10 @@ header=f'''<a class="skip" href="#main">Skip to content</a><header><div class="w
 <nav id="nav" aria-label="Main"><details class="drop"><summary>Homeowners {icon("chev")}</summary><div>{links(domlinks)}</div></details>{links(otherlinks)}<a class="mob" href="/contact/">Contact</a></nav>
 <div class="actions">{tel()}{quote('Get a free quote','','black')}<button class="mob menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">{icon("menu")}</button></div></div></header>'''
 footer=f'''<section class="finish"><div class="wrap">{tag("Free quote & site survey")}<h2>Let’s talk about your project.</h2><div class="buttons">{quote('Start your enquiry')}{tel()}</div></div></section>
-<footer><div class="wrap"><div class="footer-grid"><div>{logo}</div><div><b>Domestic</b>{links(domlinks)}</div><div><b>Explore</b>{links(otherlinks)}<a href="/contact/">Contact</a></div><div><b>Get in touch</b>{tel()}<a href="mailto:{email}">{email}</a>Ockbrook, Derby<br>East Midlands</div></div><div class="legal"><span>© Fitzhugh &amp; Sons Piling Solutions Ltd · Registered in England and Wales · 10711716</span><span>Registered office · 121 The Ridings, Ockbrook, Derby DE72 3SG</span></div></div></footer>'''
+<footer><div class="wrap"><div class="footer-grid"><div>{logo}</div><div><b>Domestic</b>{links(domlinks)}</div><div><b>Explore</b>{links(otherlinks)}<a href="/contact/">Contact</a></div><div><b>Get in touch</b>{tel()}{chat()}<a href="mailto:{email}">{email}</a>Ockbrook, Derby<br>East Midlands</div></div><div class="legal"><span>© Fitzhugh &amp; Sons Piling Solutions Ltd · Registered in England and Wales · 10711716</span><span>Registered office · 121 The Ridings, Ockbrook, Derby DE72 3SG</span></div></div></footer>'''
 close=f'<button type="button" class="close" aria-label="Close">{icon("close")}</button>'
 dialogs=f'''<dialog id="photo" aria-label="Site photographs">{close}<img alt=""><div><button aria-label="Previous photo">{icon("arrow")}</button><span aria-live="polite"></span><button aria-label="Next photo">{icon("arrow")}</button></div></dialog>
-<dialog id="quote" aria-labelledby="qtitle">{close}{tag('Free quote & site survey')}<form id="brief"><div id="steps"></div><div class="qbody"></div><div class="qnav"><button type="button" id="back">Back</button><button class="btn" id="next">Continue {icon("arrow")}</button></div></form></dialog>'''
+<dialog id="quote" aria-labelledby="qtitle">{close}{tag('Free quote & site survey')}<form id="brief" data-email="{email}" data-whatsapp="{whatsapp}"><div id="steps"></div><div class="qbody"></div><div class="qnav"><button type="button" id="back">Back</button><button class="btn" id="next">Continue {icon("arrow")}</button></div></form></dialog>'''
 def version(file):
     return format(zlib.crc32(Path('assets',file).read_bytes()),'x')
 pages=[]
@@ -125,7 +127,7 @@ for slug,(city,county,key,desc,q,tip,local,council,url) in areas.items():
     page('piling-in-'+slug,title,desc,body+guide('Local project guide.',entries)+cards()+coverage(),True)
 page('areas','Piling Services Across the East Midlands','Find piling contractors near you in Derby, Nottingham and Leicester. Request a survey for domestic foundations, groundworks and commercial piling.', '<div class="wrap smallhead">'+tag('Our service area')+'<h1>Where we work<em>.</em></h1></div>'+coverage()+cards())
 page('our-work','Domestic Foundation Work | Project Gallery','See Fitzhugh & Sons working in a restricted garden, preparing the base and installing steel reinforcement for home foundations.',f'<div class="wrap smallhead">{tag("Project photographs")}<h1>Our work<em>.</em></h1></div>'+gallery()+trade)
-page('contact','Free Piling Quote & Site Survey','Call or email Fitzhugh & Sons in Ockbrook, Derby to arrange a free site survey and piling quote.',f'''<section class="wrap block split contact"><div>{tag("Contact Fitzhugh & Sons")}<h1>Talk to the team<em>.</em></h1><p>Call us about your plans or email your drawings and the site postcode.</p>{tel()}<a href="mailto:{email}">{email}</a></div><div class="soft">{tag("Project enquiry")}<h2>Request a free quote.</h2><p>Prepare a short project brief, then send it from your email app. You can attach photos and drawings before sending.</p>{quote("Start your enquiry")}<noscript><p>Please call or use the email link to request a quote.</p></noscript></div></section>''')
+page('contact','Free Piling Quote & Site Survey','Call, WhatsApp or email Fitzhugh & Sons in Ockbrook, Derby to arrange a free site survey and piling quote.',f'''<section class="wrap block split contact"><div>{tag("Contact Fitzhugh & Sons")}<h1>Talk to the team<em>.</em></h1><p>Call us about your plans or send your drawings and site postcode by WhatsApp or email.</p>{tel()}{chat()}<a href="mailto:{email}">{email}</a></div><div class="soft">{tag("Project enquiry")}<h2>Request a free quote.</h2><p>Prepare a short project brief, then choose WhatsApp or email. You can attach photos and drawings before sending.</p>{quote("Start your enquiry")}<noscript><p>Please use the contact links to request a quote.</p></noscript></div></section>''')
 page('404','Page not found','Find your way back to the Fitzhugh homepage.',f'<section class="wrap block"><h1>Page not found.</h1><a class="btn" href="/">Back to home {icon("arrow")}</a></section>')
 (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc></url>\n' for u in pages)+'</urlset>')
 (out/'robots.txt').write_text('User-agent: *\nAllow: /\n'+('Sitemap: '+site+'/sitemap.xml\n' if live else ''))
