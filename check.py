@@ -8,7 +8,7 @@ class Audit(HTMLParser):
         for key in ['href','src']:
             x=attrs.get(key,'')
             if x.startswith('/'):
-                target=p/x[1:]
+                target=p/x[1:].split('?')[0]
                 if x.endswith('/'):target=target/'index.html'
                 assert target.is_file(),(f,target)
             if x.startswith('#'):assert 'id="'+x[1:]+'"' in s

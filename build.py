@@ -1,5 +1,5 @@
 """Generate the website without a package manager or external build dependencies."""
-import json, os, shutil
+import json, os, shutil, zlib
 from html import escape as esc
 from pathlib import Path
 from content import areas, services, questions, photos
@@ -48,6 +48,8 @@ footer=f'''<section class="finish"><div class="wrap">{tag("Free quote & site sur
 close=f'<button type="button" class="close" aria-label="Close">{icon("close")}</button>'
 dialogs=f'''<dialog id="photo" aria-label="Site photographs">{close}<img alt=""><div><button aria-label="Previous photo">{icon("arrow")}</button><span aria-live="polite"></span><button aria-label="Next photo">{icon("arrow")}</button></div></dialog>
 <dialog id="quote" aria-labelledby="qtitle">{close}{tag('Free quote & site survey')}<form id="brief"><div id="steps"></div><div class="qbody"></div><div class="qnav"><button type="button" id="back">Back</button><button class="btn" id="next">Continue {icon("arrow")}</button></div></form></dialog>'''
+def version(file):
+    return format(zlib.crc32(Path('assets',file).read_bytes()),'x')
 pages=[]
 business={'@type':'GeneralContractor','@id':site+'/#business','name':brand,'legalName':brand+' Ltd','url':site+'/','telephone':'+447944845162','email':email,'logo':site+'/assets/fitzhugh.png','image':site+'/assets/site-0.webp','address':{'@type':'PostalAddress','addressLocality':'Ockbrook','addressRegion':'Derbyshire','addressCountry':'GB'},'areaServed':['East Midlands','Derby','Nottingham','Leicester']}
 def page(slug,title,desc,body,service=False):
@@ -63,7 +65,7 @@ def page(slug,title,desc,body,service=False):
     file.write_text(f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{esc(desc)}">{meta}<link rel="canonical" href="{url}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:image" content="{site}/assets/cutaway.webp">
-<link rel="icon" href="/assets/fitzhugh.png"><link rel="stylesheet" href="/assets/site.css"><script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':graph})}</script><script defer src="/assets/site.js"></script></head>
+<link rel="icon" href="/assets/fitzhugh.png"><link rel="stylesheet" href="/assets/site.css?v={version('site.css')}"><script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':graph})}</script><script defer src="/assets/site.js?v={version('site.js')}"></script></head>
 <body>{header}<main id="main" data-project="{esc(services[slug][4] if slug in services and slug!='homeowners' else '')}">{body}</main>{footer if slug!='contact' else footer[footer.index('<footer>'):]}{dialogs}</body></html>''')
     if slug!='404':pages.append(url)
 def gallery():
