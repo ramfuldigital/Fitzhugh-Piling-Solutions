@@ -52,6 +52,14 @@ dialogs=f'''<dialog id="photo" aria-label="Site photographs">{close}<img alt="">
 <dialog id="quote" aria-labelledby="qtitle">{close}{tag('Free quote & site survey')}<form id="brief" data-email="{email}" data-whatsapp="{whatsapp}"><div id="steps"></div><div class="qbody"></div><div class="qnav"><button type="button" id="back">Back</button><button class="btn" id="next">Continue {icon("arrow")}</button></div></form></dialog>'''
 def version(file):
     return format(zlib.crc32(Path('assets',file).read_bytes()),'x')
+# Version the actual filenames so caches that ignore query strings see every release.
+def bundle(name):
+    file=Path(name)
+    dest=f'{file.stem}.{version(name)}{file.suffix}'
+    shutil.copyfile(Path('assets',name),out/'assets'/dest)
+    return '/assets/'+dest
+script=bundle('site.js')
+stylesheet=bundle('site.css')
 pages=[]
 business={'@type':'GeneralContractor','@id':site+'/#business','name':brand,'legalName':brand+' Ltd','url':site+'/','telephone':'+447944845162','email':email,'logo':site+'/assets/fitzhugh.png','image':site+'/assets/site-0.webp','address':{'@type':'PostalAddress','addressLocality':'Ockbrook','addressRegion':'Derbyshire','addressCountry':'GB'},'areaServed':['East Midlands','Derby','Nottingham','Leicester']}
 def page(slug,title,desc,body,service=False):
@@ -67,7 +75,7 @@ def page(slug,title,desc,body,service=False):
     file.write_text(f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{esc(desc)}">{meta}<link rel="canonical" href="{url}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:image" content="{site}/assets/cutaway.webp">
-<link rel="icon" href="/assets/fitzhugh.png"><link rel="stylesheet" href="/assets/site.css?v={version('site.css')}"><script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':graph})}</script><script defer src="/assets/site.js?v={version('site.js')}"></script></head>
+<link rel="icon" href="/assets/fitzhugh.png"><link rel="stylesheet" href="{stylesheet}"><script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':graph})}</script><script defer src="{script}"></script></head>
 <body>{header}<main id="main" data-project="{esc(services[slug][4] if slug in services and slug!='homeowners' else '')}">{body}</main>{footer if slug!='contact' else footer[footer.index('<footer>'):]}{dialogs}</body></html>''')
     if slug!='404':pages.append(url)
 def gallery():
