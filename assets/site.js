@@ -44,11 +44,15 @@ document.addEventListener('keydown',e=>{
 });
 all('dialog').forEach(d=>{
   d.querySelector('.close').onclick=()=>d.close();
-  d.onclick=e=>{if(e.target===d&&e.clientX<d.getBoundingClientRect().left||e.target===d&&e.clientX>d.getBoundingClientRect().right)d.close()};
+  d.onclick=e=>{
+    if(e.target!==d)return;
+    const r=d.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
+  };
 });
 const modal=$('#quote'),form=$('#brief'),body=$('.qbody'),next=$('#next');
 const types=['House extension','Restricted access','New build','Underpinning','Garage or conservatory','Builder enquiry','Commercial tender','Area enquiry','Other / unsure'];
-const fields={type:'Project',place:'Site location',access:'Access',deadline:'Return date',notes:'Details',name:'Name',phone:'Phone'};
+const fields={type:'Project',place:'Site location',access:'Access',route:'Route details',deadline:'Return date',notes:'Details',name:'Name',phone:'Phone'};
 const mail='enquiries@fitzhughpilingsolutions.com';
 let step=0,data={},message='';
 const select=(name,label,items)=>'<label>'+label+'<select name="'+name+'">'+items.map(s=>'<option>'+s+'</option>').join('')+'</select></label>';
@@ -60,7 +64,7 @@ function draw(){
   const title=['What are you planning?',tender?'Tell us about the job.':'Tell us about the site.','Your enquiry is ready.'][step];
   body.innerHTML='<h2 tabindex="-1" id="qtitle">'+title+'</h2>'+[
     select('type','Project type',types)+'<label>Site postcode or town<input name="place" required maxlength="72" autocomplete="postal-code" placeholder="e.g. Derby or DE72"></label><p>We cover the East Midlands from our base in Ockbrook. We’ll confirm availability for your address.</p>',
-    (tender?'<label>Quote needed by (optional)<input type="date" name="deadline"></label>':select('access','How can we get to the work area?',['Not sure yet','Driveway or open plot','Narrow side entrance','Through the house','Shared or limited access']))+
+    (tender?'<label>Quote needed by (optional)<input type="date" name="deadline"></label>':select('access','How can we get to the work area?',['Not sure yet',...(data.route?['Restricted route (see details)']:[]),'Driveway or open plot','Narrow side entrance','Through the house','Shared or limited access']))+
     '<label>Project notes (optional)<textarea name="notes" maxlength="500" placeholder="'+(tender?'Scope, site programme or drawing references':'What are you building? Do you have drawings?')+'"></textarea></label><label>Your name<input name="name" required maxlength="72" autocomplete="name"></label><label>Phone (optional)<input type="tel" maxlength="25" name="phone" autocomplete="tel"></label><p>We can reply to the email you send from.</p>',
     '<p>Open your email app, attach any plans or photos and press send. Nothing has been sent yet.</p><pre></pre><p>No email app? Copy your brief and email it to <a href="mailto:'+mail+'">'+mail+'</a>.</p><button class="copy" type="button">Copy brief</button>'
   ][step];
@@ -85,10 +89,30 @@ form.onsubmit=e=>{
   }
   for(const el of all('#brief [required]'))if(!el.value.trim()){el.setCustomValidity('Please complete this field.');el.reportValidity();return}
   const old=data.type;save();
-  if(old!==data.type){delete data.deadline;delete data.access}
+  if(old!==data.type){delete data.deadline;delete data.access;delete data.route}
   step++;draw();
 };
 all('[data-quote]').forEach(a=>a.onclick=e=>{
   if(e.ctrlKey||e.metaKey)return;
-  e.preventDefault();step=0;data={type:a.dataset.quote||types[0]};modal.showModal();draw();
+  e.preventDefault();
+  step=0;data={type:a.dataset.quote||$('main').dataset.project||types[0]};
+  if(data.type==='Restricted access'&&$('.measure')){
+    if(!$('#width').reportValidity())return;
+    data.route=routeDetails();
+    if(data.route)data.access='Restricted route (see details)';
+  }
+  modal.showModal();draw();
 });
+
+function routeDetails(){
+  const width=$('#width').value;
+  return [width?width+' cm clear width':'',...all('.measure input:checked').map(el=>el.value)].filter(Boolean).join(', ');
+}
+if($('.measure')){
+  const advice=$('#advice'),original=advice.textContent;
+  $('.measure').oninput=()=>{
+    const chosen=all('.measure input:checked').map(el=>el.value);
+    const tips=['Show the level change from the side.','Include a view from both sides of the bend.','Include any available height measurement in your notes.','Tell us who else needs access.'];
+    advice.textContent=all('.measure input[type=checkbox]').map((el,i)=>chosen.includes(el.value)?tips[i]:'').filter(Boolean).join(' ')||original;
+  };
+}

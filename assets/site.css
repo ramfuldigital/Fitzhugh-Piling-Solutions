@@ -163,3 +163,17 @@ dialog{padding:25px 19px}.close{top:12px;right:10px}.qnav .btn{font-size:15px;pa
 .intro .btn{font-size:14px;gap:7px;padding:0 11px}.actions{gap:8px}.actions .btn{padding:0 10px;font-size:12px}.bar{gap:5px}.btn svg{width:16px}.tag{font-size:10px}.intro .buttons{gap:8px}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*:before{animation:none!important;transition:none!important}}
+.access-tool{border-bottom:1px solid var(--line)}
+.measure{padding:clamp(18px,3vw,46px);border-radius:6px}
+.measure fieldset{border:0;padding:0;margin:22px 0 15px;min-width:0}
+.measure label,.measure legend{font-weight:600}
+.measure fieldset>div{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.measure fieldset label{display:flex;align-items:center;background:white;border:1px solid #ccc;padding:10px 12px;border-radius:4px;cursor:pointer;font-size:15px;gap:8px}
+.measure fieldset label:has(:checked){border-color:var(--accent);background:#ffe2d6}
+.measure input{accent-color:var(--ink);margin:0}
+.measure input[type=number]{display:block;padding:12px;border:1px solid #aaa;width:100%;margin-top:8px;border-radius:4px}
+.measure p{font-size:16px;margin-bottom:22px}
+@media(max-width:360px){
+.bar .logo{width:74px}.bar .btn{gap:4px;padding:0 8px;white-space:nowrap}.bar .btn svg{display:none}
+.intro .buttons .btn{padding:0 10px;font-size:13px;min-height:46px}.intro .buttons .btn svg{width:14px}
+}

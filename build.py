@@ -64,7 +64,7 @@ def page(slug,title,desc,body,service=False):
 <title>{title}</title><meta name="description" content="{esc(desc)}">{meta}<link rel="canonical" href="{url}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:image" content="{site}/assets/cutaway.webp">
 <link rel="icon" href="/assets/fitzhugh.png"><link rel="stylesheet" href="/assets/site.css"><script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':graph})}</script><script defer src="/assets/site.js"></script></head>
-<body>{header}<main id="main">{body}</main>{footer if slug!='contact' else footer[footer.index('<footer>'):]}{dialogs}</body></html>''')
+<body>{header}<main id="main" data-project="{esc(services[slug][4] if slug in services and slug!='homeowners' else '')}">{body}</main>{footer if slug!='contact' else footer[footer.index('<footer>'):]}{dialogs}</body></html>''')
     if slug!='404':pages.append(url)
 def gallery():
     items=''.join(f'<button class="tile" data-title="{t}">{img(k,alt)}<span>{t}{icon("expand")}</span></button>' for k,t,alt in photos)
@@ -75,7 +75,7 @@ def faq():
 def heading(a,b):return f'<div>{tag(a)}<h2>{b}</h2></div>'
 def coverage():
     rows=''.join(f'<a href="/piling-in-{k}/"><span>{v[0]} <small>&amp; {v[1]}</small></span>{icon("up")}</a>' for k,v in areas.items())
-    return f'''<section class="soft"><div class="wrap block split"><div>{tag('Areas covered')}<h2>Based in Derby.<br>Across the East Midlands.</h2><p>Our team works out of Ockbrook, between Derby and Nottingham. For other towns and villages, send us your postcode to check availability.</p></div><div class="locations">{rows}{quote("Check my postcode","Area enquiry","outline")}</div></div></section>'''
+    return f'''<section class="soft"><div class="wrap block split"><div>{tag('Areas covered')}<h2>Based in Derby.<br>Across the East Midlands.</h2><p>Our team works out of Ockbrook, between Derby and Nottingham. For other towns and villages, send us your postcode to check availability.</p></div><div class="locations">{rows}{quote("Ask about my area","Area enquiry","outline")}</div></div></section>'''
 def cards():
     c=''.join(f'<a class="card" href="/{slug}/">{img(k)}<div><h3>{title}</h3>{icon("up")}</div><p>{text}</p></a>' for k,slug,title,text in [
     ('extension','house-extension-foundations','House extensions','From a new kitchen to a two-storey addition.'),
@@ -92,7 +92,7 @@ def model():
     return f'''<div class="diagram"><div class="model">{img("cutaway","Illustrative cutaway of a brick extension with a ground beam and concrete piles beneath it",True)}{pins}<div id="note" hidden>{close}<b></b><p></p><small>Illustration only · Not to scale</small></div></div><span class="explore">{icon("target")} Explore the foundations</span></div>'''
 proof=''.join(f'<div>{icon(k)}<div><b>{a}</b><span>{b}</span></div></div>' for k,a,b in [('medal','30+ years','Industry experience'),('people','Family run','Based in Ockbrook, Derby'),('target','Restricted access','Mini piling specialists'),('paper','Free site survey','And a no-obligation quote')])
 hero=f'''<section class="hero"><div class="wrap hero-inner"><div class="intro">{tag('Derby & the East Midlands')}<h1>Piling &amp;<br>foundations<br>for your home<em>.</em></h1>
-<p>From house extensions to tight-access builds, our family team specialises in domestic piling, underpinning and groundworks.</p>
+<p>Our family-run team builds foundations for extensions and new homes, even where access is tight. We also specialise in underpinning.</p>
 <div class="buttons">{quote('Get a free quote')}<a class="btn outline" href="#services">Our services {icon("down")}</a></div></div>{model()}</div></section>
 <div class="proof"><div class="wrap">{proof}</div></div>'''
 page('','Piling Contractors in Derby & the East Midlands','Domestic piling, restricted access mini piling, underpinning and commercial foundations across the East Midlands. Call Fitzhugh & Sons for a free site survey.',hero+cards()+trade+gallery()+coverage()+faq())
@@ -107,6 +107,8 @@ for slug,(title,h,desc,key,kind,entries) in services.items():
     commercial=slug=='commercial-piling'
     cta='Start a tender enquiry' if commercial else 'Get a free quote'
     body=banner('Homeowners' if domestic else 'Trade & commercial',h,desc,key,kind,cta)
+    if slug=='restricted-access-mini-piling':
+        body+=f'''<section class="wrap block split access-tool"><div>{tag("Access planner")}<h2>How tight is the route?</h2><p>Use any measurements you already have. Add the tightest gap and any awkward turns to your enquiry so we can plan the visit. We’ll check the full route before recommending a rig.</p></div><div class="soft measure"><label>Narrowest clear width in cm <input inputmode="decimal" type="number" min="1" max="9999" step="any" placeholder="If known" id="width"></label><fieldset><legend>What’s along the route?</legend><div><label><input type="checkbox" value="Steps">Steps</label><label><input type="checkbox" value="Tight turn">Tight turn</label><label><input type="checkbox" value="Low headroom">Low overhead space</label><label><input type="checkbox" value="Shared path">Shared path</label></div></fieldset><p id="advice" aria-live="polite">A photo looking back from the garden helps us see the approach.</p>{quote("Include in my quote","Restricted access")}</div></section>'''
     body+=guide('Before we visit.' if domestic else 'Working together.',entries)
     if not domestic:
         body+=f'<blockquote><div class="wrap">“Friendly, professional, reliable family business. Very fair pricing and deliver on time, every time.”<cite>Jerry, Owner at KDIS Construction</cite></div></blockquote>'
